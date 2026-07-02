@@ -70,13 +70,13 @@ export default function VideoFeed({
   return (
     <div className="feed-container" ref={containerRef}>
       {videos.map((video, index) => (
-        <div key={video.id} data-index={index}>
-          <VideoCard
-            video={video}
-            isActive={index === currentIndex && isTabActive}
-            sessionId={sessionId}
-          />
-        </div>
+        <VideoCard
+          key={video.id}
+          video={video}
+          isActive={index === currentIndex && isTabActive}
+          sessionId={sessionId}
+          dataIndex={index}
+        />
       ))}
     </div>
   );

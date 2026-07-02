@@ -20,6 +20,7 @@ interface VideoCardProps {
   video: VideoModel;
   isActive: boolean;
   sessionId: string;
+  dataIndex?: number;
 }
 
 // Simple toast helper
@@ -41,7 +42,7 @@ function showToast(message: string) {
   }, 2000);
 }
 
-export default function VideoCard({ video: initialVideo, isActive, sessionId }: VideoCardProps) {
+export default function VideoCard({ video: initialVideo, isActive, sessionId, dataIndex }: VideoCardProps) {
   const { user, isLoggedIn } = useAuth();
   const [video, setVideo] = useState(initialVideo);
   const [showComments, setShowComments] = useState(false);
@@ -165,7 +166,7 @@ export default function VideoCard({ video: initialVideo, isActive, sessionId }: 
   };
 
   return (
-    <div className="video-card-wrapper">
+    <div className="video-card-wrapper" data-index={dataIndex}>
       {/* Reel viewport — constrained to 9:16 on desktop, full-bleed on mobile */}
       <div className="reel-viewport">
         <VideoPlayer
