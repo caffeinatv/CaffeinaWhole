@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaffeinaTv — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">▶</div>
+            <h1>CaffeinaTv</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="overview">
+                <span class="nav-icon">📊</span> Overview
+            </a>
+            <a href="#" class="nav-item" data-page="upload">
+                <span class="nav-icon">📤</span> Upload Video
+            </a>
+            <a href="#" class="nav-item" data-page="library">
+                <span class="nav-icon">🎬</span> Video Library
+            </a>
+            <a href="#" class="nav-item" data-page="tags">
+                <span class="nav-icon">🏷️</span> Manage Tags
+            </a>
+            <a href="#" class="nav-item" data-page="algorithm">
+                <span class="nav-icon">⚙️</span> Algorithm
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="status-dot"></div>
+            <span>Connected to Supabase</span>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <!-- Overview Page -->
+        <section id="page-overview" class="page active">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <p class="subtitle">Content performance at a glance</p>
+            </div>
+
+            <!-- Stats Cards Row -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(99,102,241,0.15);color:#818cf8;">🎬</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalVideos">—</span>
+                        <span class="stat-label">Total Videos</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:#34d399;">👁️</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalViews">—</span>
+                        <span class="stat-label">Total Views</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(255,45,85,0.15);color:#ff6b6b;">❤️</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalLikes">—</span>
+                        <span class="stat-label">Total Likes</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(251,191,36,0.15);color:#fbbf24;">💬</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalComments">—</span>
+                        <span class="stat-label">Total Comments</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Videos -->
+            <div class="card" style="margin-top:24px;">
+                <div class="card-header">
+                    <h3>📹 Recent Videos</h3>
+                    <a href="#" class="link" onclick="switchToPage('library');return false;">View all →</a>
+                </div>
+                <div id="recentVideosTable" class="table-wrap">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions" style="margin-top:24px;">
+                <button class="quick-btn" onclick="switchToPage('upload')">
+                    <span>📤</span> Upload New Video
+                </button>
+                <button class="quick-btn" onclick="switchToPage('tags')">
+                    <span>🏷️</span> Add New Tag
+                </button>
+                <button class="quick-btn" onclick="switchToPage('algorithm')">
+                    <span>⚙️</span> Tune Algorithm
+                </button>
+            </div>
+        </section>
+
+        <!-- Upload Page -->
+        <section id="page-upload" class="page">
+            <div class="page-header">
+                <h2>Upload Videos</h2>
+                <p class="subtitle">Drop multiple videos at once — they upload in parallel and publish together</p>
+            </div>
+
+            <div class="upload-layout">
+                <!-- Left: Drop Zone + Upload Queue -->
+                <div class="upload-left">
+                    <div class="card upload-card">
+                        <div id="dropZone" class="drop-zone">
+                            <div class="drop-icon">🎥</div>
+                            <p class="drop-title">Drag & drop videos here</p>
+                            <p class="drop-subtitle">or click to browse — select multiple files</p>
+                            <p class="drop-hint">MP4, MOV, WEBM — Max 500MB each</p>
+                            <input type="file" id="fileInput" accept="video/*" multiple hidden>
+                        </div>
+                    </div>
+
+                    <!-- Upload Queue -->
+                    <div id="uploadQueue" class="upload-queue hidden"></div>
+                </div>
+
+                <!-- Right: Shared Metadata -->
+                <div class="upload-right">
+                    <div class="card meta-card">
+                        <h3>📝 Shared Details</h3>
+                        <p class="meta-hint">These settings apply to all videos in the queue. You can edit individual
+                            captions in each card.</p>
+                        <div class="form-group">
+                            <label for="creatorName">Creator Name</label>
+                            <input type="text" id="creatorName" placeholder="@username" value="CaffeinaTv">
+                        </div>
+                        <div class="form-group">
+                            <label>Tags <span class="label-hint">(select 1-3)</span></label>
+                            <div id="tagSelector" class="tag-selector"></div>
+                        </div>
+
+                        <div class="publish-section">
+                            <div id="bulkStatus" class="bulk-status hidden"></div>
+                            <button id="publishBtn" class="btn btn-primary btn-lg" disabled>
+                                <span class="btn-icon">🚀</span> Publish All Videos
+                            </button>
+                            <p class="publish-hint">Videos will appear in the app feed immediately after publishing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Library Page -->
+        <section id="page-library" class="page">
+            <div class="page-header">
+                <h2>Video Library</h2>
+                <p class="subtitle">Manage all your uploaded content</p>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="toolbar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Search videos by caption..."
+                        oninput="filterVideos()">
+                </div>
+                <div class="toolbar-actions">
+                    <select id="sortSelect" onchange="loadVideos()">
+                        <option value="published_at.desc">Newest First</option>
+                        <option value="published_at.asc">Oldest First</option>
+                        <option value="view_count.desc">Most Viewed</option>
+                        <option value="like_count.desc">Most Liked</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="switchToPage('upload')">+ Upload</button>
+                </div>
+            </div>
+
+            <div id="videoGrid" class="video-grid">
+                <div class="loading-spinner"></div>
+            </div>
+        </section>
+
+        <!-- Tags Page -->
+        <section id="page-tags" class="page">
+            <div class="page-header">
+                <h2>Manage Tags</h2>
+                <p class="subtitle">Create and organize topics for your content</p>
+            </div>
+            <div class="card">
+                <div class="tag-form">
+                    <input type="text" id="newTagInput" placeholder="Enter new tag name...">
+                    <button id="addTagBtn" class="btn btn-primary">+ Add Tag</button>
+                </div>
+                <div id="tagList" class="tag-list"></div>
+            </div>
+        </section>
+
+        <!-- Algorithm Page -->
+        <section id="page-algorithm" class="page">
+            <div class="page-header">
+                <h2>Algorithm Control</h2>
+                <p class="subtitle">Tune the For You feed scoring weights in real-time</p>
+            </div>
+            <div class="algo-grid">
+                <div class="card algo-card">
+                    <h3>📊 Scoring Weights</h3>
+                    <p class="algo-desc">These multipliers determine how each signal affects a video's score in the
+                        feed.</p>
+                    <div id="weightSliders"></div>
+                </div>
+                <div class="card algo-card">
+                    <h3>🎛️ Feed Settings</h3>
+                    <p class="algo-desc">General feed behavior and content filtering.</p>
+                    <div id="feedSettings"></div>
+                </div>
+            </div>
+            <div class="algo-actions">
+                <button id="saveAlgoBtn" class="btn btn-primary" onclick="saveAlgorithmConfig()">
+                    <span class="btn-icon">💾</span> Save Changes
+                </button>
+                <button id="resetAlgoBtn" class="btn btn-outline" onclick="resetAlgorithmConfig()">
+                    <span class="btn-icon">↩️</span> Reset to Defaults
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Video Preview Modal -->
+    <div id="videoModal" class="modal-overlay hidden" onclick="closeVideoModal(event)">
+        <div class="video-modal-box" onclick="event.stopPropagation()">
+            <button class="video-modal-close" onclick="closeVideoModal()">✕</button>
+            <video id="modalPlayer" controls playsinline autoplay></video>
+            <div class="video-modal-info">
+                <div class="video-modal-caption" id="modalCaption"></div>
+                <div class="video-modal-meta" id="modalMeta"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3 id="confirmTitle">Confirm</h3>
+            <p id="confirmMessage">Are you sure?</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeConfirm()">Cancel</button>
+                <button class="btn btn-danger" id="confirmAction">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Metadata Modal -->
+    <div id="editModal" class="modal-overlay hidden" onclick="closeEditModal(event)">
+        <div class="edit-modal-box" onclick="event.stopPropagation()">
+            <div class="edit-modal-header">
+                <h3>✏️ Edit Video Details</h3>
+                <button class="video-modal-close" onclick="closeEditModal()">✕</button>
+            </div>
+            <div class="edit-modal-body">
+                <div class="form-group">
+                    <label for="editCaption">Caption</label>
+                    <textarea id="editCaption" rows="3" placeholder="Enter a caption..."></textarea>
+                    <span class="char-counter"><span id="editCaptionCount">0</span>/150</span>
+                </div>
+                <div class="form-group">
+                    <label for="editCreatorName">Creator Name</label>
+                    <input type="text" id="editCreatorName" placeholder="@username">
+                </div>
+                <div class="form-group">
+                    <label>Tags <span class="label-hint">(select 1-3)</span></label>
+                    <div id="editTagSelector" class="tag-selector"></div>
+                </div>
+            </div>
+            <div class="edit-modal-footer">
+                <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+                <button id="editSaveBtn" class="btn btn-primary" onclick="saveEditedMetadata()">
+                    <span class="btn-icon">💾</span> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
