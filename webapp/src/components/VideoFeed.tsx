@@ -34,7 +34,7 @@ export default function VideoFeed({
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
-            const idx = Number(entry.target.getAttribute('data-index'));
+            const idx = Number(entry.target.parentElement?.getAttribute('data-index'));
             if (!isNaN(idx)) {
               setCurrentIndex(idx);
             }
@@ -70,13 +70,13 @@ export default function VideoFeed({
   return (
     <div className="feed-container" ref={containerRef}>
       {videos.map((video, index) => (
-        <VideoCard
-          key={video.id}
-          video={video}
-          isActive={index === currentIndex && isTabActive}
-          sessionId={sessionId}
-          dataIndex={index}
-        />
+        <div key={video.id} data-index={index} style={{ width: '100%' }}>
+          <VideoCard
+            video={video}
+            isActive={index === currentIndex && isTabActive}
+            sessionId={sessionId}
+          />
+        </div>
       ))}
     </div>
   );
